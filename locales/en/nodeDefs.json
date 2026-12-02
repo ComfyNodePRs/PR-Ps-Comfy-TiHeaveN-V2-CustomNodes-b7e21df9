@@ -1,0 +1,61 @@
+{
+  "TiHeaveNColorRepair": {
+    "display_name": "TiHeaveN Color Repair",
+    "description": "Match the target image's colors to a reference image, with strength and an optional mask. Only GH_MODE is currently available.",
+    "inputs": {
+      "image": {
+        "name": "Image",
+        "tooltip": "Target image whose colors should be repaired."
+      },
+      "reference": {
+        "name": "Reference Image",
+        "tooltip": "Image providing the target color and brightness reference."
+      },
+      "strength": {
+        "name": "Strength",
+        "tooltip": "Color repair strength: 0 leaves the image unchanged, 1 applies the full effect."
+      },
+      "mode": {
+        "name": "Mode",
+        "tooltip": "Processing mode. Only GH_MODE is available; more modes may be added later.",
+        "options": {
+          "孤海模式": "GH_MODE"
+        }
+      },
+      "mask": {
+        "name": "Mask",
+        "tooltip": "Optional mask. Only masked areas are processed."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image",
+        "tooltip": "Repaired image."
+      }
+    }
+  },
+  "TiHeaveNRepaintSize": {
+    "display_name": "TiHeaveN Repaint Size",
+    "description": "Reads the image's longest side and clamps the repaint size to the configured minimum and maximum long side.",
+    "inputs": {
+      "image": {
+        "name": "Image",
+        "tooltip": "Image used to read the longest side."
+      },
+      "min_long_side": {
+        "name": "Min Long Side",
+        "tooltip": "Minimum allowed repaint long side."
+      },
+      "max_long_side": {
+        "name": "Max Long Side",
+        "tooltip": "Maximum allowed repaint long side."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Long Side",
+        "tooltip": "Long side actually used after clamping."
+      }
+    }
+  }
+}

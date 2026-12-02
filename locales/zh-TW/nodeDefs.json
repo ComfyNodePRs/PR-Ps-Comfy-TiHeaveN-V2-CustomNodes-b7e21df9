@@ -1,0 +1,61 @@
+{
+  "TiHeaveNColorRepair": {
+    "display_name": "TiHeaveN顏色修復",
+    "description": "用參考圖匹配目標圖顏色，支援強度與遮罩控制。目前僅保留孤海模式。",
+    "inputs": {
+      "image": {
+        "name": "圖像",
+        "tooltip": "需要修復顏色的目標圖像。"
+      },
+      "reference": {
+        "name": "參考圖像",
+        "tooltip": "提供目標顏色和明暗參考的圖像。"
+      },
+      "strength": {
+        "name": "強度",
+        "tooltip": "顏色修復強度：0 為不處理，1 為完整套用。"
+      },
+      "mode": {
+        "name": "模式",
+        "tooltip": "處理模式；目前只有孤海模式，後續可擴充。",
+        "options": {
+          "孤海模式": "孤海模式"
+        }
+      },
+      "mask": {
+        "name": "遮罩",
+        "tooltip": "可選遮罩；只處理遮罩覆蓋的區域。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "圖像",
+        "tooltip": "修復後的圖像。"
+      }
+    }
+  },
+  "TiHeaveNRepaintSize": {
+    "display_name": "TiHeaveN重繪尺寸",
+    "description": "讀取圖像長邊，並將重繪尺寸限制在設定的最小與最大長邊之間。",
+    "inputs": {
+      "image": {
+        "name": "圖像",
+        "tooltip": "用於讀取長邊的圖像。"
+      },
+      "min_long_side": {
+        "name": "最小長邊",
+        "tooltip": "允許的最小重繪長邊。"
+      },
+      "max_long_side": {
+        "name": "最大長邊",
+        "tooltip": "允許的最大重繪長邊。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "長邊",
+        "tooltip": "計算後實際使用的長邊尺寸。"
+      }
+    }
+  }
+}

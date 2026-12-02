@@ -1,0 +1,464 @@
+# PSCT V2 语言包合并报告
+
+## 合并原则
+
+- 节点端 `locales/{zh_CN,zh_TW,en_US}.json` 为主；
+- UXP 端原有独有字段补入节点端三语；
+- 同名 key 以节点端为准；
+- 合并后三份语言包同步复制到 UXP `src/locales/`。
+
+## 合并统计
+
+- 节点端合并前 key 数：233
+- UXP 端合并前 key 数：177
+- 两端共同 key：172
+- 同名同值：155
+- 同名不同值：17（以节点端为准）
+- 仅 UXP 端：5（已补入三语）
+- 仅节点端：61
+- 合并后 key 数：238
+
+## 同名但内容不同的记录
+
+| Key | 节点端 | UXP端 | 合并后 |
+|---|---|---|---|
+| `empty.noWorkflow1` | 在 ComfyUI 左侧打开 PSCT 面板 | 在 ComfyUI 左侧打开 psct 面板 | 在 ComfyUI 左侧打开 PSCT 面板 |
+| `panel.category` | 分组 | 分类 | 分组 |
+| `panel.check` | 检查 | 自检 | 检查 |
+| `panel.confirmDelete` | 确定删除吗？ | 确认删除？ | 确定删除吗？ |
+| `panel.deleteCategory` | 删除分组 | 删除分类 | 删除分组 |
+| `panel.newCategory` | 新建分组 | 新建分类 | 新建分组 |
+| `panel.noMainImage` | 缺少设为“起点”的加载图像节点（Photoshop 用它接收选区图） | 缺少标题为 main 的加载图像节点 | 缺少设为“起点”的加载图像节点（Photoshop 用它接收选区图） |
+| `panel.noParams` | 暂无开放参数, 请参考下方教程进行设置. | 当前画布没有以 # 开头的节点标题（例如 #01 提示词 [text]） | 暂无开放参数, 请参考下方教程进行设置. |
+| `panel.noPreview` | 缺少“预览图像”或 SaveImageWebsocket 节点 | 缺少预览图像（PreviewImage）节点 | 缺少“预览图像”或 SaveImageWebsocket 节点 |
+| `panel.noWorkflow` | 这个分组里还没有工作流 | 该分类下还没有工作流 | 这个分组里还没有工作流 |
+| `panel.preview` | 开放参数 | 当前画布暴露的参数 | 开放参数 |
+| `panel.renameCategory` | 重命名分组 | 重命名 | 重命名分组 |
+| `panel.stale` | 这个工作流改动过但还没重新导出，请点“导出当前工作流到 Photoshop 插件” | 已在 ComfyUI 中修改，尚未重新导出 | 这个工作流改动过但还没重新导出，请点“导出当前工作流到 Photoshop 插件” |
+| `panel.tooltip` | 把当前工作流导出给 Photoshop 插件使用 | 把当前画布导出为 Photoshop 可用的工作流 | 把当前工作流导出给 Photoshop 插件使用 |
+| `panel.unmatched` | 找不到同名参数（请检查节点标题，例如 #02 颜色还原 [strength]） | 参数名未匹配到输入 | 找不到同名参数（请检查节点标题，例如 #02 颜色还原 [strength]） |
+| `panel.workflowList` | 此分组下的工作流(用于Photoshop插件调用) | 分类下的工作流 | 此分组下的工作流(用于Photoshop插件调用) |
+| `status.loadingImage` | 加载图像... | 正在加载图像... | 正在加载图像... |
+
+## 仅 UXP 端、已补入的字段
+
+- `textHistoryClear`
+- `textHistoryClearTitle`
+- `textHistoryDefault`
+- `textHistoryEmpty`
+- `textHistoryLoad`
+
+## 静态扫描未发现引用的字段
+
+说明：这是静态扫描结果；通过变量拼接的 key 不会被识别，删除前需要人工确认。
+
+### 两端都未发现引用（82）
+
+- `button.deleteCategory`
+- `button.loadin`
+- `button.newCategory`
+- `button.openLogs`
+- `button.renameCategory`
+- `dialog.enterServerUrl`
+- `dialog.logOpened`
+- `dialog.logPath`
+- `dialog.logUnavailable`
+- `error.createSelectionFirst`
+- `error.exportCanvasFailed`
+- `error.exportLayerFailed`
+- `error.exportSelectionFailed`
+- `error.getDirsFailed`
+- `error.getFilesFailed`
+- `error.getQueueCountFailed`
+- `error.getQueueInfoFailed`
+- `error.getTempFolderFailed`
+- `error.invalidImageData`
+- `error.invalidNodeId`
+- `error.invalidWorkflow`
+- `error.missingnode`
+- `error.mutiLayersSelected`
+- `error.noActiveDocument`
+- `error.noLayerSelected`
+- `error.noLoadImageNodes`
+- `error.nodeNoClassType`
+- `error.nodeNoMetaTitle`
+- `error.nodeNotFound`
+- `error.openDocumentFirst`
+- `error.queuePromptFailed`
+- `error.readWorkflowFailed`
+- `error.requestFailed`
+- `error.unknownError`
+- `error.uploadFailed`
+- `error.webSocketError`
+- `error.webSocketUnexpectedClose`
+- `label.comfyui`
+- `label.ignore`
+- `label.ignoreToggle`
+- `label.ignoredDisabled`
+- `label.ignoredHint`
+- `label.ignoredNode`
+- `label.linkedSelection`
+- `languageNames.en_US`
+- `languageNames.zh_CN`
+- `languageNames.zh_TW`
+- `message.savefailed`
+- `message.unknownReason`
+- `option.autoExpand`
+- `option.maskSelection`
+- `panel.autoSyncShort`
+- `panel.autoSyncState`
+- `panel.check`
+- `panel.deleteWorkflow`
+- `panel.exportSection`
+- `panel.exportToPhotoshop`
+- `panel.images`
+- `panel.noMainImage`
+- `panel.noPreview`
+- `panel.noWorkflow`
+- `panel.noWorkflow1`
+- `panel.pluginInstalledVersion`
+- `panel.pluginLastRun`
+- `panel.save`
+- `panel.saveToPluginShort`
+- `panel.saved`
+- `panel.tabPhotoshopEmpty`
+- `panel.test`
+- `panel.unlinkedtip`
+- `panel.workflowName`
+- `reward`
+- `status.creatingSelectionImage`
+- `status.expandingSelection`
+- `status.noRunnableWorkflow`
+- `status.noSelection`
+- `status.settingsSaved`
+- `status.uploadFailed`
+- `wechatscan`
+- `workflow.loadingFiles`
+- `workflow.noSubdirectories`
+- `workflow.readingWorkflow`
+
+### 仅按节点端代码扫描未发现引用（174）
+
+- `button.AutoExpandSelection`
+- `button.ExpandSelectionToFullCanvas`
+- `button.add`
+- `button.apply`
+- `button.auto`
+- `button.clear`
+- `button.close`
+- `button.copyLogs`
+- `button.deleteCategory`
+- `button.edit`
+- `button.entirecanvas`
+- `button.layer`
+- `button.layerandmask`
+- `button.loadin`
+- `button.newCategory`
+- `button.openLogs`
+- `button.randomize`
+- `button.refresh`
+- `button.releaseModels`
+- `button.remove`
+- `button.renameCategory`
+- `button.run`
+- `button.save`
+- `button.settings`
+- `button.settodocheight`
+- `button.settodocwidth`
+- `button.stop`
+- `button.stopTasks`
+- `button.testConnection`
+- `dialog.comfyServerUrl`
+- `dialog.comfyapikey`
+- `dialog.displayMemoryUsage`
+- `dialog.displayvMemoryUsage`
+- `dialog.duplicateServer`
+- `dialog.enterServerUrl`
+- `dialog.invalidServer`
+- `dialog.logCopied`
+- `dialog.logCopyFailed`
+- `dialog.logOpenHint`
+- `dialog.logOpened`
+- `dialog.logPath`
+- `dialog.logUnavailable`
+- `dialog.selectLanguage`
+- `dialog.serverListHint`
+- `dialog.settings`
+- `dialog.testFailed`
+- `dialog.testSuccess`
+- `dialog.testing`
+- `empty.noWorkflow1`
+- `empty.noWorkflow2`
+- `empty.noWorkflow3`
+- `empty.noWorkflowTitle`
+- `empty.selectLine`
+- `empty.selectTitle`
+- `empty.startServer1`
+- `empty.startServer2`
+- `empty.startServer3`
+- `empty.startServerTitle`
+- `error.cannotConnectServer`
+- `error.createSelectionFirst`
+- `error.exportCanvasFailed`
+- `error.exportLayerFailed`
+- `error.exportSelectionFailed`
+- `error.getDirsFailed`
+- `error.getFilesFailed`
+- `error.getQueueCountFailed`
+- `error.getQueueInfoFailed`
+- `error.getTempFolderFailed`
+- `error.installNode`
+- `error.invalidImageData`
+- `error.invalidNodeId`
+- `error.invalidWorkflow`
+- `error.missingnode`
+- `error.mutiLayersSelected`
+- `error.noActiveDocument`
+- `error.noLayerSelected`
+- `error.noLoadImageNodes`
+- `error.nodeNoClassType`
+- `error.nodeNoMetaTitle`
+- `error.nodeNotFound`
+- `error.nodeVersionTooLow`
+- `error.openDocumentFirst`
+- `error.pluginVersionTooLow`
+- `error.queuePromptFailed`
+- `error.readWorkflowFailed`
+- `error.requestFailed`
+- `error.serverInterfaceFailed`
+- `error.unknownError`
+- `error.uploadFailed`
+- `error.webSocketError`
+- `error.webSocketUnexpectedClose`
+- `label.comfyui`
+- `label.executing`
+- `label.ignore`
+- `label.ignoreToggle`
+- `label.ignoredDisabled`
+- `label.ignoredHint`
+- `label.ignoredNode`
+- `label.imageMissing`
+- `label.linkedSelection`
+- `label.queuing`
+- `label.serverQueue`
+- `label.unlinkedSelection`
+- `label.unlinkedtip`
+- `languageNames.en_US`
+- `languageNames.zh_CN`
+- `languageNames.zh_TW`
+- `message.noOpenDocument`
+- `message.savefailed`
+- `message.unknownReason`
+- `option.autoExpand`
+- `option.maskSelection`
+- `panel.autoSyncShort`
+- `panel.autoSyncState`
+- `panel.check`
+- `panel.deleteWorkflow`
+- `panel.exportSection`
+- `panel.exportToPhotoshop`
+- `panel.images`
+- `panel.noMainImage`
+- `panel.noPreview`
+- `panel.noWorkflow`
+- `panel.noWorkflow1`
+- `panel.pluginInstalledVersion`
+- `panel.pluginLastRun`
+- `panel.save`
+- `panel.saveToPluginShort`
+- `panel.saved`
+- `panel.tabPhotoshopEmpty`
+- `panel.test`
+- `panel.unlinkedtip`
+- `panel.workflowName`
+- `reward`
+- `run.exporting`
+- `run.needDocument`
+- `run.needSelection`
+- `status.completed`
+- `status.creatingSelectionImage`
+- `status.expandingSelection`
+- `status.loadingImage`
+- `status.memoryUsage`
+- `status.noRunnableWorkflow`
+- `status.noSelection`
+- `status.ready`
+- `status.releasedModels`
+- `status.releasingModels`
+- `status.returningImage`
+- `status.runningWorkflow`
+- `status.serverConnected`
+- `status.serverNotConnected`
+- `status.settingsSaved`
+- `status.stoppedTask`
+- `status.stoppedTasks`
+- `status.stoppingTask`
+- `status.stoppingTasks`
+- `status.uploadFailed`
+- `status.uploading`
+- `status.vmemoryUsage`
+- `textHistoryClear`
+- `textHistoryClearTitle`
+- `textHistoryDefault`
+- `textHistoryEmpty`
+- `textHistoryLoad`
+- `tooltip.serverNotConnected`
+- `wechatscan`
+- `workflow.loadDirFailed`
+- `workflow.loadFileFailed`
+- `workflow.loadingDirs`
+- `workflow.loadingFiles`
+- `workflow.noFilesInDir`
+- `workflow.noSubdirectories`
+- `workflow.readingWorkflow`
+- `workflow.selectDirPlaceholder`
+- `workflow.stale`
+
+### 仅按 UXP 端代码扫描未发现引用（146）
+
+- `button.deleteCategory`
+- `button.loadin`
+- `button.newCategory`
+- `button.openLogs`
+- `button.renameCategory`
+- `dialog.enterServerUrl`
+- `dialog.logOpened`
+- `dialog.logPath`
+- `dialog.logUnavailable`
+- `error.createSelectionFirst`
+- `error.exportCanvasFailed`
+- `error.exportLayerFailed`
+- `error.exportSelectionFailed`
+- `error.getDirsFailed`
+- `error.getFilesFailed`
+- `error.getQueueCountFailed`
+- `error.getQueueInfoFailed`
+- `error.getTempFolderFailed`
+- `error.invalidImageData`
+- `error.invalidNodeId`
+- `error.invalidWorkflow`
+- `error.missingnode`
+- `error.mutiLayersSelected`
+- `error.noActiveDocument`
+- `error.noLayerSelected`
+- `error.noLoadImageNodes`
+- `error.nodeNoClassType`
+- `error.nodeNoMetaTitle`
+- `error.nodeNotFound`
+- `error.openDocumentFirst`
+- `error.queuePromptFailed`
+- `error.readWorkflowFailed`
+- `error.requestFailed`
+- `error.unknownError`
+- `error.uploadFailed`
+- `error.webSocketError`
+- `error.webSocketUnexpectedClose`
+- `label.comfyui`
+- `label.ignore`
+- `label.ignoreToggle`
+- `label.ignoredDisabled`
+- `label.ignoredHint`
+- `label.ignoredNode`
+- `label.linkedSelection`
+- `languageNames.en_US`
+- `languageNames.zh_CN`
+- `languageNames.zh_TW`
+- `message.savefailed`
+- `message.unknownReason`
+- `option.autoExpand`
+- `option.maskSelection`
+- `panel.autoSyncShort`
+- `panel.autoSyncState`
+- `panel.category`
+- `panel.check`
+- `panel.confirmDelete`
+- `panel.deleteCategory`
+- `panel.deleteHint`
+- `panel.deleteWorkflow`
+- `panel.exportPrefix`
+- `panel.exportSection`
+- `panel.exportSuffix`
+- `panel.exportToPhotoshop`
+- `panel.groupLabel`
+- `panel.hintMain`
+- `panel.hintParams`
+- `panel.images`
+- `panel.loading`
+- `panel.logsClear`
+- `panel.logsClearConfirm`
+- `panel.logsDelete`
+- `panel.logsDeleteConfirm`
+- `panel.logsEmpty`
+- `panel.logsEntries`
+- `panel.logsLoading`
+- `panel.logsSelectHint`
+- `panel.logsTitle`
+- `panel.logsTotal`
+- `panel.logsTruncated`
+- `panel.newCategory`
+- `panel.noMainImage`
+- `panel.noOutput`
+- `panel.noParams`
+- `panel.noPreview`
+- `panel.noWorkflow`
+- `panel.noWorkflow1`
+- `panel.pluginClientOffline`
+- `panel.pluginClientOnline`
+- `panel.pluginDownload`
+- `panel.pluginError`
+- `panel.pluginInstalledVersion`
+- `panel.pluginLastRun`
+- `panel.pluginLastRunShort`
+- `panel.pluginLoading`
+- `panel.pluginNoReport`
+- `panel.pluginNoRun`
+- `panel.pluginOnline`
+- `panel.pluginOutdated`
+- `panel.pluginTotal`
+- `panel.pluginUnknown`
+- `panel.pluginUnknownDevice`
+- `panel.pluginVersions`
+- `panel.preview`
+- `panel.previewTooltip`
+- `panel.refresh`
+- `panel.renameCategory`
+- `panel.renameHint`
+- `panel.save`
+- `panel.saveToPlugin`
+- `panel.saveToPluginShort`
+- `panel.saved`
+- `panel.stale`
+- `panel.tabGroups`
+- `panel.tabLogs`
+- `panel.tabPhotoshop`
+- `panel.tabPhotoshopEmpty`
+- `panel.tabWorkflow`
+- `panel.test`
+- `panel.title`
+- `panel.tooltip`
+- `panel.tutorialDialogAlt`
+- `panel.tutorialDialogCaption`
+- `panel.tutorialExposedAlt`
+- `panel.tutorialExposedCaption`
+- `panel.tutorialImageAlt`
+- `panel.tutorialStep1`
+- `panel.tutorialStep2`
+- `panel.tutorialStep3`
+- `panel.tutorialTitle`
+- `panel.unlinkedtip`
+- `panel.unmatched`
+- `panel.updatePrefix`
+- `panel.updateToPlugin`
+- `panel.workflowList`
+- `panel.workflowName`
+- `reward`
+- `status.creatingSelectionImage`
+- `status.expandingSelection`
+- `status.noRunnableWorkflow`
+- `status.noSelection`
+- `status.settingsSaved`
+- `status.uploadFailed`
+- `wechatscan`
+- `workflow.loadingFiles`
+- `workflow.noSubdirectories`
+- `workflow.readingWorkflow`

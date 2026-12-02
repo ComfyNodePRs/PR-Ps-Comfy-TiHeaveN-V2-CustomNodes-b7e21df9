@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.zip
+.pdm-python
+publishid.txt
+.venv/
+.vscode/
+web/**/*.map

@@ -1,0 +1,15 @@
+[project]
+name = "Ps-Comfy-TiHeaveN-V2-CustomNodes"
+description = "ComfyUI side of the Ps-Comfy-TiHeaveN-V2 Photoshop bridge: workflow publishing routes plus a frontend sidebar panel that exports .psapi workflows for the Photoshop plugin."
+version = "2.0.0"
+license = { file = "LICENSE" }
+
+[project.urls]
+Repository = "https://github.com/tiheaven/Ps-Comfy-TiHeaveN-V2-CustomNodes"
+
+[tool.comfy]
+PublisherId = "tiheaven"
+DisplayName = "Ps-Comfy-TiHeaveN-V2"
+Icon = ""
+includes = []
+"requires-comfyui" = ">=0.3.0"
