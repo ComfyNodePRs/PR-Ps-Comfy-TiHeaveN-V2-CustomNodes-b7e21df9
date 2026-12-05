@@ -6,3 +6,6 @@ publishid.txt
 .venv/
 .vscode/
 web/**/*.map
+
+*.bak-*
+

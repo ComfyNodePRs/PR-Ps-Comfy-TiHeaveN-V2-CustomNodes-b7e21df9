@@ -121,7 +121,15 @@
     "textHistoryCount": "{count} 条",
     "textHistoryTruncateTitle": "确认减少最近提示词条数",
     "textHistoryTruncateMessage": "将保存条数从 {old} 条减少到 {new} 条，当前最近提示词共 {count} 条；超出部分会被截断且无法恢复。是否继续？",
-    "textHistoryClearMessage": "确定要清除所有最近提示词记录吗？此操作不可撤销。"
+    "textHistoryClearMessage": "确定要清除所有最近提示词记录吗？此操作不可撤销。",
+    "restartComfy": "重启 Comfy 服务器",
+    "restartComfyTitle": "重启 ComfyUI 服务器",
+    "restartComfyMessage": "确定要重启 ComfyUI 服务器吗？当前任务和队列会被中止，模型需要重新加载。",
+    "restartComfyStarting": "正在重启 ComfyUI…",
+    "restartComfyWaiting": "正在等待服务器恢复…",
+    "restartComfySuccess": "ComfyUI 已重启",
+    "restartComfyFailed": "重启失败：{error}",
+    "restartComfyTimeout": "等待 ComfyUI 启动超时"
   },
   "label": {
     "executing": "正在执行",
@@ -134,7 +142,7 @@
     "unlinkedtip": "若要与选区图像交互，请把主要加载图像的节点命名为：main",
     "comfyui": "ComfyUI 地址",
     "imageMissing": "（图片缺失）",
-"valueMissing": "（旧值不可用）",
+    "valueMissing": "（旧值不可用）",
     "ignoredNode": "已忽略（节点未参与执行）",
     "ignoredHint": "该节点在 ComfyUI 中被禁用/绕过，不参与本次执行；这里的参数不会生效。",
     "ignore": "忽略",
@@ -197,7 +205,6 @@
     "paramOrderChanged": "开放参数顺序已更新",
     "nodeTime": "节点",
     "totalTime": "总用时",
-
     "paramSummary": "{groups} 开放节点 · {params} 参数",
     "paramOnlySummary": "{params} 参数",
     "noExposedParams": "无开放参数",
@@ -356,8 +363,8 @@
     "saveFailed": "保存失败：{error}",
     "exposeTitle": "设置开放参数至Photoshop插件端(PSCT)",
     "exposeMain": "设为 起点（Photoshop把选区图像传输到此节点）",
-  "exposeDefaultIgnore": "在 Photoshop 端默认忽略此节点",
-  "nodeVisibilityToggle": "启用/忽略 此节点",
+    "exposeDefaultIgnore": "在 Photoshop 端默认忽略此节点",
+    "nodeVisibilityToggle": "启用/忽略 此节点",
     "exposeHintPrefix": "若需调整节点参数顺序，请",
     "exposeOpenPanel": "打开PSCT面板",
     "exposeNotExposed": "（未开放）",
@@ -439,7 +446,7 @@
     "nodePreviewImage": "预览图像",
     "missingStart": "缺少起点",
     "missingEnd": "缺少终点",
-    "inputDirectoryNotice": "这是 PSCT 的目录，Photoshop 插件端与 ComfyUI 交互时上传的图像将会上传到此目录下，请勿删除此目录。",
+    "inputDirectoryNotice": "PSCT 上传目录。temp 和 reference 会在 ComfyUI 启动时清空；favorite 会保留，需手动清理。",
     "noReferenceImages": "暂无本机参考图",
     "workflowNeedsResave": "此工作流由旧版 PSCT 保存，请打开工作流并重新保存以启用最新功能",
     "workflowNeedsExport": "此工作流缺少 Photoshop 插件端 api，请打开工作流后重新保存一次（可使用 Ctrl+S）",
@@ -448,7 +455,12 @@
     "treeCategoryChanged": "分类目录已更新",
     "treeWorkflowChanged": "工作流列表已更新",
     "treeOrderChanged": "排序已更新",
-    "treeReconnected": "已重新连接 ComfyUI"
+    "treeReconnected": "已重新连接 ComfyUI",
+    "inputTempNotice": "临时主图：Photoshop 每次执行时上传的主图，ComfyUI 启动时自动清空。",
+    "inputReferenceNotice": "参考图：本次运行上传的参考图，ComfyUI 启动时自动清空；保存预设时会复制到 favorite。",
+    "inputFavoriteNotice": "收藏参考图：ComfyUI 启动时不会清空，删除预设也不会删除这里的图片；如需清理请手动删除。",
+    "rewardSupport": "赞赏支持",
+    "rewardScan": "微信扫码"
   },
   "option": {
     "autoExpand": "自动扩展选区边界",

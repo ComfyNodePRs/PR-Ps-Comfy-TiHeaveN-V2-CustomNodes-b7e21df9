@@ -1,7 +1,7 @@
 """Ps-Comfy-TiHeaveN-V2 · CustomNodes
 
 提供三部分能力：
-1. `TiHeaveN颜色修复` 和 `TiHeaveN重绘尺寸` 两个节点；
+1. `TiHeaveN颜色修复`、`TiHeaveN重绘尺寸`、`TiHeaveN文生图示例卡` 和 `TiHeaveN图生图示例卡` 四个节点；
 2. 为 PS 插件挂 `/ps-comfy-tiheaven/v2/*` 路由（工作流目录 / 导出 / 缩略图 / 语言包）；
 3. 提供一个 ComfyUI 前端侧边栏面板，把当前画布导出成 `.psapi` 工作流。
 """
@@ -22,14 +22,20 @@ from psct_v2_routes import node_version, register_routes  # noqa: E402
 
 from psct_nodes.tiheaven_color_repair import TiHeaveNColorRepair  # noqa: E402
 from psct_nodes.tiheaven_repaint_size import TiHeaveNRepaintSize  # noqa: E402
+from psct_nodes.tiheaven_text_sample_card import TiHeaveNTextSampleCard  # noqa: E402
+from psct_nodes.tiheaven_image_sample_card import TiHeaveNImageSampleCard  # noqa: E402
 
 NODE_CLASS_MAPPINGS = {
     "TiHeaveNColorRepair": TiHeaveNColorRepair,
     "TiHeaveNRepaintSize": TiHeaveNRepaintSize,
+    "TiHeaveNTextSampleCard": TiHeaveNTextSampleCard,
+    "TiHeaveNImageSampleCard": TiHeaveNImageSampleCard,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "TiHeaveNColorRepair": "TiHeaveN颜色修复",
     "TiHeaveNRepaintSize": "TiHeaveN重绘尺寸",
+    "TiHeaveNTextSampleCard": "TiHeaveN文生图示例卡",
+    "TiHeaveNImageSampleCard": "TiHeaveN图生图示例卡",
 }
 
 # ComfyUI 会把 web/ 下的 *.js 注入前端（侧边栏面板）
@@ -42,6 +48,10 @@ logger = logging.getLogger("psct")
 
 
 INPUT_DIR_NAME = "Ps-Comfy-TiHeaveN-V2"
+TEMP_DIR_NAME = "temp"
+REFERENCE_DIR_NAME = "reference"
+FAVORITE_DIR_NAME = "favorite"
+INPUT_NOTICE_NAME = "PSCT-README.txt"
 
 
 def _input_target_dir():
@@ -51,37 +61,60 @@ def _input_target_dir():
 
 
 def _clear_input_temp():
-    """启动时清空 input/Ps-Comfy-TiHeaveN-V2 的临时图。"""
+    """启动时清空临时主图和参考图，保留 favorite。"""
     try:
         target_dir = _input_target_dir()
-        if os.path.isdir(target_dir):
-            shutil.rmtree(target_dir, ignore_errors=True)
         os.makedirs(target_dir, exist_ok=True)
-        logger.info("[PSCT] 已清空 %s", target_dir)
+        for name in (TEMP_DIR_NAME, REFERENCE_DIR_NAME):
+            path = os.path.join(target_dir, name)
+            if os.path.isdir(path):
+                shutil.rmtree(path, ignore_errors=True)
+        # 兼容旧版：清掉根目录下平铺的图片，目录和说明文件保留。
+        image_suffixes = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
+        for entry in os.scandir(target_dir):
+            if entry.is_file() and entry.name.lower().endswith(image_suffixes):
+                try:
+                    os.remove(entry.path)
+                except OSError:
+                    pass
+        logger.info("[PSCT] 已清空 temp/reference：%s", target_dir)
     except Exception as error:
         logger.warning("[PSCT] 清空 input 临时目录失败：%s", error)
 
 
+def _write_input_notice(folder, locale_key):
+    """在指定目录写入三语说明；每次启动重写。"""
+    lines = ["PSCT / Ps-Comfy-TiHeaveN V2", ""]
+    locale_labels = (("zh_CN", "简体中文"), ("zh_TW", "繁體中文"), ("en_US", "English"))
+    for code, label in locale_labels:
+        locale_path = os.path.join(_DIR, "locales", f"{code}.json")
+        try:
+            with open(locale_path, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+            notice = str(data.get("panel", {}).get(locale_key, "")).strip()
+        except Exception:
+            notice = ""
+        if notice:
+            lines.extend([f"[{label}]", notice, ""])
+    notice_path = os.path.join(folder, INPUT_NOTICE_NAME)
+    with open(notice_path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines).rstrip() + "\n")
+
+
 def _ensure_input_directory():
-    """确保上传目录存在，并写入三语目录说明文件。"""
+    """确保 temp/reference/favorite 存在，并写入三语目录说明。"""
     try:
         target_dir = _input_target_dir()
-        os.makedirs(target_dir, exist_ok=True)
-        lines = ["PSCT / Ps-Comfy-TiHeaveN V2", ""]
-        locale_labels = (("zh_CN", "简体中文"), ("zh_TW", "繁體中文"), ("en_US", "English"))
-        for code, label in locale_labels:
-            locale_path = os.path.join(_DIR, "locales", f"{code}.json")
-            try:
-                with open(locale_path, "r", encoding="utf-8") as handle:
-                    data = json.load(handle)
-                notice = str(data.get("panel", {}).get("inputDirectoryNotice", "")).strip()
-            except Exception:
-                notice = ""
-            if notice:
-                lines.extend([f"[{label}]", notice, ""])
-        notice_path = os.path.join(target_dir, "PSCT-README.txt")
-        with open(notice_path, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write("\n".join(lines).rstrip() + "\n")
+        folders = {
+            "": "inputDirectoryNotice",
+            TEMP_DIR_NAME: "inputTempNotice",
+            REFERENCE_DIR_NAME: "inputReferenceNotice",
+            FAVORITE_DIR_NAME: "inputFavoriteNotice",
+        }
+        for name, locale_key in folders.items():
+            folder = os.path.join(target_dir, name) if name else target_dir
+            os.makedirs(folder, exist_ok=True)
+            _write_input_notice(folder, locale_key)
         logger.info("[PSCT] 上传目录已就绪：%s", target_dir)
     except Exception as error:
         logger.warning("[PSCT] 初始化上传目录失败：%s", error)

@@ -11,9 +11,9 @@ import { app } from "../../scripts/app.js";
 const API = "/ps-comfy-tiheaven/v2";
 const WORKFLOW_ROOT_PREFIX = "workflows/Ps-Comfy-TiHeaveN-V2/";
 const PSCT_ICON_URL = new URL("./psct-icon-mask.png", import.meta.url).href;
-const PSCT_TUTORIAL_IMAGE = new URL("./psct-tutorial.png", import.meta.url).href;
-const PSCT_TUTORIAL_EXPOSED_IMAGE = new URL("./psct-tutorial-exposed.png", import.meta.url).href;
-const PSCT_TUTORIAL_DIALOG_IMAGE = new URL("./psct-tutorial-dialog.png", import.meta.url).href;
+const PSCT_TUTORIAL_IMAGE = new URL("./psct-tutorial.webp", import.meta.url).href;
+const PSCT_TUTORIAL_EXPOSED_IMAGE = new URL("./psct-tutorial-exposed.webp", import.meta.url).href;
+const PSCT_TUTORIAL_DIALOG_IMAGE = new URL("./psct-tutorial-dialog.webp", import.meta.url).href;
 let dragWorkflow = null;
 let dragParamNode = null;
 let workflowDropIndex = null;
@@ -843,6 +843,7 @@ function injectStyle() {
     }
     /* 插件目录的工作流 Tab 标题前加 PSCT 胶囊（当前前端 Tab id 包含工作流路径） */
     [data-psct-badge="true"] { cursor: pointer; }
+    [data-testid="workflow-tab"][data-workflow-path*="Ps-Comfy-TiHeaveN-V2"]::before,
     [data-testid="workflow-tab"] button[role="tab"][id*="Ps-Comfy-TiHeaveN-V2"]::before {
       content: "PSCT";
       display: inline-flex;

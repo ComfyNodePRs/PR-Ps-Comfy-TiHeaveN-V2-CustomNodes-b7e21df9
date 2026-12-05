@@ -5,6 +5,7 @@
 """
 
 import functools
+import hashlib
 import json
 import os
 import re
@@ -211,8 +212,8 @@ def _delete_workflow_files(category, name, with_backup):
     return removed
 
 
-def node_version():
-    """从 pyproject.toml 的 [project] 块里读 version，避免额外依赖。"""
+def _read_disk_node_version():
+    """从 pyproject.toml 的 [project] 块里读取磁盘上的节点版本。"""
     toml_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pyproject.toml")
     try:
         in_project = False
@@ -236,6 +237,20 @@ def node_version():
     return "0.0.0"
 
 
+# ComfyUI 启动并导入节点时读取一次；本次进程内保持不变，代表实际加载的版本。
+NODE_LOADED_VERSION = _read_disk_node_version()
+
+
+def node_version():
+    """返回本次 ComfyUI 启动时加载的节点版本。"""
+    return NODE_LOADED_VERSION
+
+
+def disk_node_version():
+    """实时读取 pyproject.toml 的节点版本，用于判断是否需要重启 ComfyUI。"""
+    return _read_disk_node_version()
+
+
 def available_locales():
     locale_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locales")
     if not os.path.isdir(locale_dir):
@@ -253,6 +268,9 @@ async def handle_info(request):
         api=2,
         schema=meta_mod.SCHEMA,
         node=node_version(),
+        nodeLoadedVersion=node_version(),
+        nodeDiskVersion=disk_node_version(),
+        nodeRestartRequired=disk_node_version() != node_version(),
         minPlugin=PLUGIN_MIN_VERSION,
         workflowRoot=paths.ROOT_NAME,
         defaultCategory=paths.DEFAULT_CATEGORY,
@@ -858,7 +876,11 @@ async def handle_locales(request):
 
 
 REFERENCE_IMAGE_PATTERN = re.compile(
-    r"^(?P<doc>\d+)_(?:entireCanvas|(?P<layer>\d+)_layer(?:Mask)?|selection_\d+)\.png$",
+    r"^(?P<doc>\d+)_(?:entireCanvas|(?P<layer>\d+)_layer(?:Mask)?|selection_\d+)(?:__[a-f0-9]{8})?\.png$",
+    re.IGNORECASE,
+)
+FAVORITE_IMAGE_PATTERN = re.compile(
+    r"^[^\\/:*?\"<>|]+\.(?:png|jpe?g|webp|bmp)$",
     re.IGNORECASE,
 )
 CLIENT_SUFFIX_PATTERN = re.compile(r"^[A-Za-z0-9]{1,16}$")
@@ -887,6 +909,87 @@ async def handle_keys_dedupe(request):
     return _ok(repaired=repaired)
 
 
+def _favorite_reference(value):
+    """把 reference/旧平铺目录中的参考图复制到 favorite，返回 favorite 相对路径。"""
+    marker = "Ps-Comfy-TiHeaveN-V2"
+    raw = re.sub(r"\s*\[(?:input|output|temp)\]\s*$", "", str(value or ""), flags=re.IGNORECASE)
+    raw = raw.replace("\\", "/").strip().lstrip("/")
+    if raw.startswith(marker + "/"):
+        rel = raw[len(marker) + 1:]
+    elif raw.startswith(marker):
+        rel = raw[len(marker):].lstrip("/")
+    else:
+        rel = raw
+    parts = [part for part in rel.split("/") if part]
+    if not parts or any(part in (".", "..") for part in parts):
+        return ""
+    if parts[0] == "temp":
+        return ""
+    if parts[0] not in ("reference", "favorite") and len(parts) != 1:
+        return ""
+    if not parts[-1].lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".bmp")):
+        return ""
+
+    root = os.path.abspath(os.path.join(_input_directory(), marker))
+    source = os.path.abspath(os.path.join(root, *parts))
+    try:
+        if os.path.commonpath([root, source]) != root or not os.path.isfile(source):
+            return ""
+    except ValueError:
+        return ""
+
+    if parts[0] == "favorite":
+        return f"{marker}/favorite/{parts[-1]}"
+
+    favorite_dir = os.path.join(root, "favorite")
+    os.makedirs(favorite_dir, exist_ok=True)
+    source_name = parts[-1]
+    stem, ext = os.path.splitext(source_name)
+    with open(source, "rb") as handle:
+        digest = hashlib.sha256(handle.read()).hexdigest()
+
+    def same_content(path):
+        try:
+            if os.path.getsize(path) != os.path.getsize(source):
+                return False
+            with open(path, "rb") as handle:
+                return hashlib.sha256(handle.read()).hexdigest() == digest
+        except OSError:
+            return False
+
+    target_name = source_name
+    target = os.path.join(favorite_dir, target_name)
+    if os.path.exists(target) and not same_content(target):
+        target_name = f"{stem}__{digest[:8]}{ext}"
+        target = os.path.join(favorite_dir, target_name)
+    if not os.path.exists(target):
+        temp_path = f"{target}.{time.time_ns()}.part"
+        try:
+            shutil.copyfile(source, temp_path)
+            os.replace(temp_path, target)
+        finally:
+            if os.path.exists(temp_path):
+                try:
+                    os.remove(temp_path)
+                except OSError:
+                    pass
+    return f"{marker}/favorite/{target_name}"
+
+
+def _favorite_references(references):
+    if not isinstance(references, dict):
+        return {}
+    result = {}
+    for node_id, value in list(references.items())[:500]:
+        node_id = str(node_id).strip()
+        if not node_id:
+            continue
+        copied = _favorite_reference(value)
+        if copied:
+            result[node_id] = copied
+    return result
+
+
 @_endpoint
 async def handle_presets(request):
     if request.method == "GET":
@@ -910,6 +1013,7 @@ async def handle_presets(request):
             body.get("values") or {},
             overwrite=body.get("overwrite") is not False,
             visibility=body.get("visibility") or {},
+            references=_favorite_references(body.get("references") or {}),
         )
     except FileExistsError:
         raise meta_mod.ApiError(409, "preset_exists", "预设名称已存在")
@@ -944,28 +1048,54 @@ async def handle_preset_delete(request):
 
 @_endpoint
 async def handle_input_images(request):
-    """列出本机 client 上传的参考图，按修改时间倒序。"""
+    """列出 reference/favorite 及旧平铺目录中的参考图，favorite 优先。"""
     client = str(request.query.get("client", "")).strip()
     if not CLIENT_SUFFIX_PATTERN.match(client):
         raise meta_mod.ApiError(400, "invalid_client", "client 标识不合法")
-    target_dir = os.path.join(_input_directory(), "Ps-Comfy-TiHeaveN-V2")
-    if not os.path.isdir(target_dir):
+    root_dir = os.path.join(_input_directory(), "Ps-Comfy-TiHeaveN-V2")
+    if not os.path.isdir(root_dir):
         return _ok(images=[])
     prefix = client + "_"
-    images = []
-    for entry in os.scandir(target_dir):
-        if not entry.is_file() or not entry.name.startswith(prefix):
-            continue
-        name = entry.name
-        rest = name[len(prefix):]
-        if not REFERENCE_IMAGE_PATTERN.fullmatch(rest):
-            continue
-        try:
-            mtime = entry.stat().st_mtime
-        except OSError:
-            continue
-        images.append({"name": name, "displayName": rest, "mtime": mtime})
-    images.sort(key=lambda item: item["mtime"], reverse=True)
+    by_name = {}
+
+    def collect(folder, favorite):
+        directory = os.path.join(root_dir, folder) if folder else root_dir
+        if not os.path.isdir(directory):
+            return
+        for entry in os.scandir(directory):
+            if not entry.is_file():
+                continue
+            name = entry.name
+            if favorite:
+                # 用户手动复制到 favorite 的图片不要求带客户端前缀。
+                if not FAVORITE_IMAGE_PATTERN.fullmatch(name):
+                    continue
+                rest = name[len(prefix):] if name.startswith(prefix) else name
+            else:
+                if not name.startswith(prefix):
+                    continue
+                rest = name[len(prefix):]
+                if not REFERENCE_IMAGE_PATTERN.fullmatch(rest):
+                    continue
+            try:
+                mtime = entry.stat().st_mtime
+            except OSError:
+                continue
+            rel = f"Ps-Comfy-TiHeaveN-V2/{folder}/{name}" if folder else f"Ps-Comfy-TiHeaveN-V2/{name}"
+            by_name[name] = {
+                "name": name,
+                "displayName": rest,
+                "path": rel,
+                "favorite": bool(favorite),
+                "mtime": mtime,
+            }
+
+    # 旧平铺目录先收集，reference 覆盖旧路径，favorite 最后覆盖，保证收藏优先。
+    collect("", False)
+    collect("reference", False)
+    collect("favorite", True)
+    images = list(by_name.values())
+    images.sort(key=lambda item: (not item["favorite"], -item["mtime"]))
     return _ok(images=images)
 
 
@@ -1086,6 +1216,9 @@ async def handle_upload_chunk(request):
     _cleanup_upload_sessions()
     upload_id = str(request.query.get("uploadId") or "")
     filename = _upload_filename(request.query.get("filename"))
+    scope = str(request.query.get("scope") or "reference").strip().lower()
+    if scope not in ("temp", "reference"):
+        raise meta_mod.ApiError(400, "invalid_scope", "上传目录只允许 temp 或 reference")
     if not UPLOAD_ID_PATTERN.match(upload_id):
         raise meta_mod.ApiError(400, "invalid_upload_id", "uploadId 无效")
     try:
@@ -1116,6 +1249,7 @@ async def handle_upload_chunk(request):
         session = {
             "path": temp_path,
             "name": filename,
+            "scope": scope,
             "total": total,
             "next": 0,
             "bytes": 0,
@@ -1124,7 +1258,7 @@ async def handle_upload_chunk(request):
         _UPLOAD_SESSIONS[upload_id] = session
     elif not session:
         raise meta_mod.ApiError(410, "upload_missing", "分块会话不存在，请重新上传")
-    elif session["total"] != total or session["name"] != filename:
+    elif session["total"] != total or session["name"] != filename or session.get("scope") != scope:
         raise meta_mod.ApiError(409, "upload_conflict", "分块参数不一致")
 
     if index != session["next"]:
@@ -1142,7 +1276,8 @@ async def handle_upload_chunk(request):
     if index + 1 < total:
         return _ok(received=session["bytes"], complete=False, chunk=index, total=total)
 
-    target_dir = os.path.join(_input_directory(), "Ps-Comfy-TiHeaveN-V2")
+    root_dir = os.path.join(_input_directory(), "Ps-Comfy-TiHeaveN-V2")
+    target_dir = os.path.join(root_dir, scope)
     os.makedirs(target_dir, exist_ok=True)
     target_path = os.path.abspath(os.path.join(target_dir, filename))
     if os.path.commonpath([target_dir, target_path]) != target_dir:
@@ -1152,8 +1287,16 @@ async def handle_upload_chunk(request):
     except OSError as error:
         raise meta_mod.ApiError(500, "finalize_failed", f"完成上传失败：{error}")
     _UPLOAD_SESSIONS.pop(upload_id, None)
-    _log("info", "分块上传完成", name=filename, chunks=total, bytes=session["bytes"])
-    return _ok(name=filename, subfolder="Ps-Comfy-TiHeaveN-V2", complete=True, bytes=session["bytes"])
+    _log("info", "分块上传完成", name=filename, scope=scope, chunks=total, bytes=session["bytes"])
+    subfolder = f"Ps-Comfy-TiHeaveN-V2/{scope}"
+    return _ok(
+        name=filename,
+        subfolder=subfolder,
+        path=f"{subfolder}/{filename}",
+        favorite=False,
+        complete=True,
+        bytes=session["bytes"],
+    )
 
 
 @_endpoint

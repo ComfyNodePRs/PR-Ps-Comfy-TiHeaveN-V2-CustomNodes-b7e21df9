@@ -82,6 +82,18 @@ def _clean_values(values):
     return result
 
 
+def _clean_references(references):
+    if not isinstance(references, dict):
+        return {}
+    result = {}
+    for node_id, value in list(references.items())[:500]:
+        node_id = str(node_id).strip()
+        value = str(value or "").strip()
+        if node_id and value:
+            result[node_id] = value[:500]
+    return result
+
+
 def _clean_visibility(visibility):
     if not isinstance(visibility, dict):
         return {}
@@ -111,11 +123,12 @@ def load(key):
             "updatedAt": str(payload.get("updatedAt") or ""),
             "values": _clean_values(payload.get("values")),
             "visibility": _clean_visibility(payload.get("visibility")),
+            "references": _clean_references(payload.get("references")),
         }
     return result
 
 
-def save(key, name, values, overwrite=True, visibility=None):
+def save(key, name, values, overwrite=True, visibility=None, references=None):
     name = clean_name(name)
     if not name:
         raise ValueError("invalid preset name")
@@ -136,6 +149,7 @@ def save(key, name, values, overwrite=True, visibility=None):
         "updatedAt": paths.timestamp_iso(time.time()),
         "values": _clean_values(values),
         "visibility": _clean_visibility(visibility),
+        "references": _clean_references(references),
     }
     data.update({"version": 1, "key": key, "presets": presets})
     paths.atomic_write_json(preset_path(key), data, make_backup=False)
