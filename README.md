@@ -102,6 +102,7 @@ For more information, installation, changelog, and downloads, visit the official
 - 设置中可查看并复制日志目录，排查问题更方便。
 - 设置中可直接重启 ComfyUI 服务器。
 - 全新执行任务卡集中展示进度、队列、资源与控制项，减少纵向占用，为开放参数留出更多空间。
+- 任务卡新增步骤计时与总计时：每一步执行都会显示耗时，任务结束时显示总用时，方便快速定位耗时较长的步骤。
 - 选区扩展支持“无、小、中、大、全图”快速选择；选区内容未变时复用上次上传结果，不重复上传，方便连续抽卡。
 - PNG 编码优化：2400 万像素图像也能快速编码，上传过程显示进度。
 - 修复选区越界导致图像异常的问题。
@@ -141,6 +142,7 @@ For more information, installation, changelog, and downloads, visit the official
 - View and copy the log directory from Settings for easier troubleshooting.
 - Restart the ComfyUI server directly from Settings.
 - A redesigned execution task card groups progress, queue, resources and controls to reduce vertical space and leave more room for exposed parameters.
+- Step and total timings in the task card: each execution step now shows its elapsed time, and the total runtime is shown when the task finishes, making slow steps easy to identify.
 - Selection expansion offers None / Small / Medium / Large / Full image presets; unchanged selections reuse the previous upload instead of uploading again, which speeds up repeated runs.
 - Optimized PNG encoding handles 24-megapixel images quickly, with upload progress shown.
 - Fixed image corruption when a selection extends beyond the canvas.
