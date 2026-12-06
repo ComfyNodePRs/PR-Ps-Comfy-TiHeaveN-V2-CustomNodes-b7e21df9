@@ -1400,20 +1400,26 @@ function renderPluginStatus() {
     );
   }
 
-  rows.push(
+  const linkRow = (label, fallback, url) =>
     h("div", { class: "ps-v2-plugin-row" }, [
-      h("span", { class: "ps-v2-muted" }, t("pluginDownload", "PS 插件下载地址")),
+      h("span", { class: "ps-v2-muted" }, t(label, fallback)),
       h(
         "a",
         {
-          href: status.downloadUrl || "#",
+          href: url || "#",
           target: "_blank",
           rel: "noreferrer",
           style: { color: "#4ea1ff", wordBreak: "break-all" },
         },
-        status.downloadUrl || "—"
+        url || "—"
       ),
-    ])
+    ]);
+
+  rows.push(
+    linkRow("pluginDownload", "GitHub 下载地址", status.downloadUrl),
+    linkRow("pluginWebsiteDownload", "官网下载地址", status.websiteDownloadUrl),
+    linkRow("pluginWebsite", "官网首页", status.websiteUrl),
+    linkRow("pluginGithub", "GitHub 项目地址", status.githubUrl)
   );
   return h("div", { class: "ps-v2-section" }, [
     h("div", { class: "ps-v2-title" }, t("tabPhotoshop", "Photoshop插件")),

@@ -257,7 +257,7 @@
     "pluginError": "讀取失敗",
     "pluginInstalledVersion": "已安裝版本",
     "pluginLastRun": "最近執行時間",
-    "pluginDownload": "PS 外掛下載位址",
+    "pluginDownload": "GitHub 下載位址",
     "pluginUnknown": "未知",
     "pluginOnline": "線上",
     "pluginTotal": "共",
@@ -460,7 +460,10 @@
     "inputReferenceNotice": "參考圖：本次執行上傳的參考圖，ComfyUI 啟動時自動清空；儲存預設時會複製到 favorite。",
     "inputFavoriteNotice": "收藏參考圖：ComfyUI 啟動時不會清空，刪除預設也不會刪除這裡的圖片；如需清理請手動刪除。",
     "rewardSupport": "讚賞支持",
-    "rewardScan": "微信掃碼"
+    "rewardScan": "微信掃碼",
+    "pluginWebsiteDownload": "官網下載位址",
+    "pluginWebsite": "官網首頁",
+    "pluginGithub": "GitHub 專案位址"
   },
   "option": {
     "autoExpand": "自動擴展選區邊界",

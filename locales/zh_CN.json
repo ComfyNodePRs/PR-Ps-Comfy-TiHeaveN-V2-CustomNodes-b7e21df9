@@ -257,7 +257,7 @@
     "pluginError": "读取失败",
     "pluginInstalledVersion": "已安装版本",
     "pluginLastRun": "最近运行时间",
-    "pluginDownload": "PS 插件下载地址",
+    "pluginDownload": "GitHub 下载地址",
     "pluginUnknown": "未知",
     "pluginOnline": "在线",
     "pluginTotal": "共",
@@ -460,7 +460,10 @@
     "inputReferenceNotice": "参考图：本次运行上传的参考图，ComfyUI 启动时自动清空；保存预设时会复制到 favorite。",
     "inputFavoriteNotice": "收藏参考图：ComfyUI 启动时不会清空，删除预设也不会删除这里的图片；如需清理请手动删除。",
     "rewardSupport": "赞赏支持",
-    "rewardScan": "微信扫码"
+    "rewardScan": "微信扫码",
+    "pluginWebsiteDownload": "官网下载地址",
+    "pluginWebsite": "官网首页",
+    "pluginGithub": "GitHub 项目地址"
   },
   "option": {
     "autoExpand": "自动扩展选区边界",

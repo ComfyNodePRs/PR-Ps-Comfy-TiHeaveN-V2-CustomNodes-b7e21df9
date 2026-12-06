@@ -257,7 +257,7 @@
     "pluginError": "Failed to read",
     "pluginInstalledVersion": "Installed version",
     "pluginLastRun": "Last run",
-    "pluginDownload": "PS plugin download",
+    "pluginDownload": "GitHub download",
     "pluginUnknown": "Unknown",
     "pluginOnline": "Online",
     "pluginTotal": "total",
@@ -460,7 +460,10 @@
     "inputReferenceNotice": "Reference images: uploaded during this run and cleared when ComfyUI starts. Saving a preset copies them to favorite.",
     "inputFavoriteNotice": "Favorite reference images: preserved across ComfyUI restarts and when presets are deleted. Delete files here manually to clean up.",
     "rewardSupport": "Support",
-    "rewardScan": "Scan with WeChat"
+    "rewardScan": "Scan with WeChat",
+    "pluginWebsiteDownload": "Official download",
+    "pluginWebsite": "Official website",
+    "pluginGithub": "GitHub project"
   },
   "option": {
     "autoExpand": "Auto-expand selection",

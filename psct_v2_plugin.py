@@ -28,7 +28,11 @@ import psct_v2_paths as paths
 
 DIR_NAME = "ps-comfy-tiheaven-v2"
 FILE_NAME = "plugin-status.json"
-DOWNLOAD_URL = "https://gitee.com/tiheaven/ps-comfy-tiheaven-v2-custom-nodes/releases"
+GITHUB_REPO_URL = "https://github.com/tiheaven/Ps-Comfy-TiHeaveN-V2-CustomNodes"
+GITHUB_RELEASES_URL = f"{GITHUB_REPO_URL}/releases"
+WEBSITE_URL = "http://psct.tiheaven.cn/"
+WEBSITE_DOWNLOAD_URL = f"{WEBSITE_URL}#download"
+DOWNLOAD_URL = GITHUB_RELEASES_URL
 
 ONLINE_SECONDS = 45
 CLIENT_TTL = 7 * 24 * 60 * 60
@@ -183,4 +187,7 @@ def snapshot():
         "version": rows[0]["version"] if rows else "",
         "lastRun": max((row["lastRun"] for row in rows if row["lastRun"]), default=""),
         "downloadUrl": DOWNLOAD_URL,
+        "websiteUrl": WEBSITE_URL,
+        "websiteDownloadUrl": WEBSITE_DOWNLOAD_URL,
+        "githubUrl": GITHUB_REPO_URL,
     }
