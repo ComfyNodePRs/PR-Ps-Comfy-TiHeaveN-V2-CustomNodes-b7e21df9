@@ -41,7 +41,7 @@ PSCT 插件：      Photoshop →  ComfyUI 服务端
 
 更多介绍、安装方式、更新日志和下载地址请访问官网：
 
-**http://psct.tiheaven.cn/**
+**https://psct.tiheaven.cn/**
 
 ---
 
@@ -74,7 +74,7 @@ The node package handles workflow export, exposed parameters, directory manageme
 
 For more information, installation, changelog, and downloads, visit the official website:
 
-**http://psct.tiheaven.cn/**
+**https://psct.tiheaven.cn/**
 
 ## Built-in sample nodes / 内置示例节点
 

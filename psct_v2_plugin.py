@@ -30,7 +30,7 @@ DIR_NAME = "ps-comfy-tiheaven-v2"
 FILE_NAME = "plugin-status.json"
 GITHUB_REPO_URL = "https://github.com/tiheaven/Ps-Comfy-TiHeaveN-V2-CustomNodes"
 GITHUB_RELEASES_URL = f"{GITHUB_REPO_URL}/releases"
-WEBSITE_URL = "http://psct.tiheaven.cn/"
+WEBSITE_URL = "https://psct.tiheaven.cn/"
 WEBSITE_DOWNLOAD_URL = f"{WEBSITE_URL}#download"
 DOWNLOAD_URL = GITHUB_RELEASES_URL
 
